@@ -201,7 +201,7 @@ function dmgPlayer(d){
 function hurt(e,d,byPlayer){if(!e.alive)return;e.hp-=d;alertStage(e.stage);if(e.hp<=0)kill(e,byPlayer)}
 function kill(e,byPlayer,quiet){e.alive=false;e.gone=6;e.mk.visible=false;A.kills++;if(byPlayer){A.pk++;if(!quiet)add(100,'ENEMY DOWN','g');else S.score+=100;tone(880,.09,'sine',.1)}else{S.score+=40;if(Math.random()<.3)chatter(pick(L.kill))}}
 function explode(x,y,z,R,dmg,byPlayer){
-  burst(x,y,z,26,14,.9,3.2,1,.62,.25);burst(x,y,z,8,4,.4,7,1,.95,.8);for(let i=0;i<10;i++)puff(x+rand(-1,1),y+rand(0,1),z+rand(-1,1),rand(-2,2),rand(1,4),rand(-2,2),rand(1,2.2),rand(2,4),.35,.33,.3,2.5,.6);
+  burst(x,y,z,26,14,.9,3.2,1,.62,.25);burst(x,y,z,8,4,.4,7,1,.95,.8);for(let i=0;i<10;i++)puff(x+rand(-1,1),y+rand(0,1),z+rand(-1,1),rand(-2,2),rand(1,4),rand(-2,2),rand(1.6,3),rand(2,4),.3,.3,.29,2.5,.6,0,1,.55);
   const pd=Math.hypot(x-PL.x,z-PL.z,y-PL.y);S.shake=Math.max(S.shake,clamp(1.3-pd/30,0,1.2));boom(1,560,clamp(.95-pd/90,.15,.9));if(pd<25)buzz(60);
   if(!dmg)return;
   for(const e of enemies){if(!e.alive)continue;const d=Math.hypot(e.x-x,e.z-z,e.y+1-y);if(d<R&&(d<2.2||los(x,y+.4,z,e.x,e.y+1.1,e.z)))hurt(e,dmg*(1.25-d/R),byPlayer)}
@@ -228,7 +228,7 @@ function updProjs(dt){
     for(let s=0;s<n&&!hit;s++){const h=dt/n,nx=p.x+p.vx*h,ny=p.y+p.vy*h,nz=p.z+p.vz*h;
       if(p.r){if(ny<.1||!los(p.x,p.y,p.z,nx,ny,nz))hit=true;else{for(const e of enemies)if(e.alive&&Math.hypot(e.x-nx,e.z-nz)<.9&&ny>e.y&&ny<e.y+2){hit=true;break}if(TR.alive&&Math.abs(nx-TR.x)<2.7&&Math.abs(nz-TR.z)<1.4&&ny<2.6)hit=true}if(!hit){p.x=nx;p.y=ny;p.z=nz}}
       else{p.vy-=15*h;const g=groundAt(nx,nz,p.y);if(ny<g+.1){p.vy=Math.abs(p.vy)*.3;p.vx*=.55;p.vz*=.55;p.y=g+.1;p.x=nx;p.z=nz}else if(!los(p.x,p.y,p.z,nx,ny,nz)){p.vx*=-.25;p.vz*=-.25}else{p.x=nx;p.y=ny;p.z=nz}}}
-    if(p.r){puff(p.x,p.y,p.z,rand(-.5,.5),rand(-.2,.8),rand(-.5,.5),.9,.7,.7,.66,.6,1.6);puff(p.x,p.y,p.z,0,0,0,.06,1.3,1,.7,.3)}else puff(p.x,p.y,p.z,0,0,0,.08,.3,.6,.9,.5);
+    if(p.r){puff(p.x,p.y,p.z,rand(-.5,.5),rand(-.2,.8),rand(-.5,.5),1.3,.7,.72,.7,.68,1.6,0,0,1,.4);puff(p.x,p.y,p.z,0,0,0,.06,1.3,1,.7,.3)}else puff(p.x,p.y,p.z,0,0,0,.08,.3,.6,.9,.5);
     if(hit||p.life<=0){explode(p.x,Math.max(p.y,.3),p.z,p.r?7.5:6,p.r?170:150,true);projs.splice(i,1)}}}
 function updFire(dt){
   A.fireT-=dt;A.rcd-=dt;A.gcd-=dt;A.tgt=null;
