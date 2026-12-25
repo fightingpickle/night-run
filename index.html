@@ -5,9 +5,9 @@
 <title>NIGHT RUN · MC-130J</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060a14">
-<meta name="description" content="Fly low, dodge the missiles, work the convoy, get home. Three minutes. Beat my score.">
+<meta name="description" content="Two missions: fly the night run, then seize the airfield on foot. Beat my score.">
 <meta property="og:title" content="NIGHT RUN · MC-130J">
-<meta property="og:description" content="Fly low, dodge the missiles, work the convoy, get home. Three minutes. Beat my score.">
+<meta property="og:description" content="Two missions: fly the night run, then seize the airfield on foot. Beat my score.">
 <meta property="og:type" content="website">
 <style>
 :root{--g:#7dffb0;--a:#ffc857;--r:#ff5a4d;--ink:#e4ecf8;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -85,6 +85,22 @@ h1{font-size:clamp(40px,13vw,72px);margin:0;letter-spacing:.1em;line-height:1;te
 #cRows span:last-child{color:var(--a)}
 #cBtns{display:flex;flex-direction:column;gap:10px;align-items:center}
 #cTag{margin-top:12px;font-size:10px;letter-spacing:.2em;opacity:.6}
+body.fps #alt,body.fps #bFlare{display:none}
+#xh,#ammo,#obj,#bRocket,#bFrag{display:none}
+body.fps #xh{display:block;position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(255,255,255,.8);border-radius:50%;box-shadow:0 0 3px rgba(0,0,0,.8)}
+body.fps #xh::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#fff;border-radius:50%}
+body.fps #xh.on{border-color:var(--r);box-shadow:0 0 10px rgba(255,60,40,.9)}
+body.fps #xh.hit{transform:scale(1.4)}
+body.fps #ammo{display:block;position:absolute;left:0;right:0;bottom:calc(var(--sb) + 26px);text-align:center;font-weight:700;font-size:16px;letter-spacing:.1em;text-shadow:0 1px 3px #000,0 0 6px #000}
+body.fps #obj{display:block;position:absolute;left:12px;right:12px;top:calc(var(--st) + 62px);font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--a);text-shadow:0 1px 3px #000,0 0 6px #000}
+body.fps #chat{top:calc(var(--st) + 84px);color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 12px #000}
+body.fps #big,body.fps #pop div{text-shadow:0 2px 6px #000,0 0 12px #000}
+body.fps #bRocket{display:block;right:14px;bottom:calc(var(--sb) + 118px);width:80px;height:80px;border-color:var(--a);color:var(--a);font-size:12px}
+body.fps #bFrag{display:block;right:102px;bottom:calc(var(--sb) + 92px);width:68px;height:68px;font-size:11px}
+#big.sm{font-size:14px;letter-spacing:.08em;white-space:pre-line;line-height:1.7}
+.go span{display:block;font-size:10px;letter-spacing:.1em;font-weight:600;margin-top:6px;opacity:.78}
+.go.m{width:min(320px,86vw);padding:15px 8px;font-size:19px;letter-spacing:.14em;margin-bottom:13px}
+.go.m2{background:var(--a);box-shadow:0 0 24px rgba(255,200,87,.4)}
 #err{position:absolute;left:10px;right:10px;bottom:10px;color:#ff8;font-size:11px;white-space:pre-wrap;pointer-events:none}
 </style>
 </head>
@@ -95,7 +111,7 @@ h1{font-size:clamp(40px,13vw,72px);margin:0;letter-spacing:.1em;line-height:1;te
   <div id="top">
     <div class="box"><small>SCORE</small><b id="score">0</b></div>
     <div class="box mid"><small id="phL">TO TARGET</small><b id="phV">0</b></div>
-    <div class="box r"><small>HULL</small><b id="hull"></b></div>
+    <div class="box r"><small id="hullL">HULL</small><b id="hull"></b></div>
   </div>
   <div id="chat"></div>
   <div id="warn"></div>
@@ -108,9 +124,14 @@ h1{font-size:clamp(40px,13vw,72px);margin:0;letter-spacing:.1em;line-height:1;te
     <path d="M-72 -56V-72H-56M56 -72H72V-56M72 56V72H56M-56 72H-72V56" stroke-width="2"/>
   </svg>
   <div id="splash"></div>
+  <div id="xh"></div>
+  <div id="obj"></div>
+  <div id="ammo"></div>
   <div id="gunInfo"></div>
   <div class="mk"><i></i><span></span></div><div class="mk"><i></i><span></span></div><div class="mk"><i></i><span></span></div><div class="mk"><i></i><span></span></div>
   <div id="stick"><i></i></div>
+  <button id="bFrag" class="btn">FRAG<span id="nFrag">3</span></button>
+  <button id="bRocket" class="btn">ROCKET<span id="nRocket">4</span></button>
   <button id="bGun" class="btn">30MM<span>SWAP</span></button>
   <button id="bFire" class="btn">FIRE</button>
   <button id="bFlare" class="btn">FLARE<span id="nFlare">14</span></button>
@@ -119,9 +140,9 @@ h1{font-size:clamp(40px,13vw,72px);margin:0;letter-spacing:.1em;line-height:1;te
 <div id="fade"></div>
 <div id="title" class="screen">
   <h1>NIGHT<br>RUN</h1>
-  <div class="sub">MC-130J · LOW LEVEL · GUNSHIP</div>
-  <div class="how"><b>1</b> Drag your thumb to fly. Stay low.<br><b>2</b> Missile coming? Break hard late, or hit FLARE.<br><b>3</b> Over the target: drag to aim, lead the trucks, FIRE.<br><b>4</b> Get home. Post your score.</div>
-  <button class="go" id="bStart">START</button>
+  <div class="sub">MC-130J · TWO MISSIONS</div>
+  <button class="go m" id="bStart">NIGHT RUN<span>FLY LOW · DODGE MISSILES · GUNSHIP · 3 MIN</span></button>
+  <button class="go m m2" id="bStart2">AIRFIELD SEIZURE<span>ON FOOT WITH YOUR SQUAD · UP TO 10 MIN</span></button>
   <div class="opt"><button id="oStick">STICK: PILOT</button><button id="oSound">SOUND: ON</button></div>
   <div class="best" id="tBest"></div>
 </div>
@@ -169,8 +190,8 @@ const L={
 
 // ===== state =====
 const DUR={ingress:55,gun:75,egress:45};
-const S={mode:'title',phase:'ingress',pt:0,score:0,hull:4,flares:14,inv:0,shake:0,pilot:true,sound:true,best:0,dead:0,trans:null,nextM:6,lowAcc:0,highT:0,chatT:0,flareCd:0,beep:0,st:null};
-try{S.best=+localStorage.getItem('nightrun.best')||0;const p=localStorage.getItem('nightrun.stick');if(p)S.pilot=p==='pilot';if(localStorage.getItem('nightrun.snd')==='0')S.sound=false}catch(e){}
+const S={mode:'title',game:'run',best2:0,briefT:0,phase:'ingress',pt:0,score:0,hull:4,flares:14,inv:0,shake:0,pilot:true,sound:true,best:0,dead:0,trans:null,nextM:6,lowAcc:0,highT:0,chatT:0,flareCd:0,beep:0,st:null};
+try{S.best=+localStorage.getItem('nightrun.best')||0;S.best2=+localStorage.getItem('nightrun.best2')||0;const p=localStorage.getItem('nightrun.stick');if(p)S.pilot=p==='pilot';if(localStorage.getItem('nightrun.snd')==='0')S.sound=false}catch(e){}
 const newStats=()=>({launched:0,dodged:0,near:0,decoy:0,hits:0,trucks:0,sites:0,low:0,shots:0});
 S.st=newStats();
 
@@ -202,7 +223,7 @@ fScene.background=new THREE.Color(SKY);fScene.fog=new THREE.Fog(SKY,650,3050);
 gScene.background=new THREE.Color(0x1e1e1e);
 const fcam=new THREE.PerspectiveCamera(78,1,2,9000),gcam=new THREE.PerspectiveCamera(13,1,50,7000);
 let cur='f';
-function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(PR);renderer.setSize(w,h,false);const port=h>w;fcam.aspect=gcam.aspect=w/h;fcam.fov=port?80:58;gcam.fov=port?13:8.5;fcam.updateProjectionMatrix();gcam.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(PR);renderer.setSize(w,h,false);const port=h>w;fcam.aspect=gcam.aspect=w/h;fcam.fov=port?80:58;gcam.fov=port?13:8.5;fcam.updateProjectionMatrix();gcam.updateProjectionMatrix();window.NR&&window.NR.seize&&window.NR.seize.resize(w,h)}
 addEventListener('resize',resize);resize();
 
 // ===== particles (one draw call) =====
@@ -335,7 +356,8 @@ function placeTruck(t){const x=t.s,dz=(roadZ(x+1)-roadZ(x-1))/2;t.x=x;t.z=roadZ(
 const hud=$('hud'),elWarn=$('warn'),elChat=$('chat'),elPop=$('pop'),elBig=$('big'),mks=[...document.querySelectorAll('.mk')];
 function pop(t,c=''){const d=document.createElement('div');d.textContent=t;d.className=c;d.style.top=(elPop.children.length%3)*26+'px';elPop.appendChild(d);setTimeout(()=>d.remove(),1300)}
 function chatter(t,force){if(!force&&S.chatT>0)return;elChat.textContent=t;elChat.style.opacity=1;S.chatT=3.4}
-function big(t){elBig.textContent=t;elBig.style.opacity=t?1:0}
+function big(t){elBig.classList.remove('sm');elBig.textContent=t;elBig.style.opacity=t?1:0}
+function brief(t,secs){elBig.textContent=t;elBig.classList.add('sm');elBig.style.opacity=1;S.briefT=secs}
 function add(n,label,c){S.score+=n;if(label)pop(label+' +'+n,c)}
 const pv=new V3();
 function proj(pos,cam){pv.copy(pos).project(cam);let x=pv.x,y=pv.y;const behind=pv.z>1;if(behind){x=-x;y=-y}return{x:(x*.5+.5)*innerWidth,y:(-y*.5+.5)*innerHeight,on:!behind&&Math.abs(pv.x)<.95&&Math.abs(pv.y)<.9}}
@@ -346,13 +368,13 @@ function flashScr(o,col='#fff'){const f=$('flash');f.style.transition='none';f.s
 // ===== input =====
 const stick={x:0,y:0,id:null,ox:0,oy:0,lx:0,ly:0},keys={},elStick=$('stick');let fireHeld=false;
 const R=56;
-addEventListener('pointerdown',e=>{if(S.mode!=='play'||e.target.closest('.btn')||stick.id!==null)return;stick.id=e.pointerId;stick.ox=stick.lx=e.clientX;stick.oy=stick.ly=e.clientY;
+addEventListener('pointerdown',e=>{if(cur==='a'){if(S.mode==='play'&&!e.target.closest('.btn'))NR.seize.pdown(e);return}if(S.mode!=='play'||e.target.closest('.btn')||stick.id!==null)return;stick.id=e.pointerId;stick.ox=stick.lx=e.clientX;stick.oy=stick.ly=e.clientY;
   if(cur==='f'){elStick.style.display='block';elStick.style.left=stick.ox+'px';elStick.style.top=stick.oy+'px';elStick.firstChild.style.transform=''}});
-addEventListener('pointermove',e=>{if(e.pointerId!==stick.id)return;
+addEventListener('pointermove',e=>{if(cur==='a'){NR.seize.pmove(e);return}if(e.pointerId!==stick.id)return;
   if(cur==='g'){aimDrag(e.clientX-stick.lx,e.clientY-stick.ly);stick.lx=e.clientX;stick.ly=e.clientY;return}
   let dx=e.clientX-stick.ox,dy=e.clientY-stick.oy;const d=Math.hypot(dx,dy);if(d>R){stick.ox+=dx*(1-R/d);stick.oy+=dy*(1-R/d);dx*=R/d;dy*=R/d;elStick.style.left=stick.ox+'px';elStick.style.top=stick.oy+'px'}
   stick.x=dx/R;stick.y=dy/R;elStick.firstChild.style.transform=`translate(${dx}px,${dy}px)`});
-const endP=e=>{if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;elStick.style.display='none'}};
+const endP=e=>{if(cur==='a'){NR.seize.pup(e);return}if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;elStick.style.display='none'}};
 addEventListener('pointerup',endP);addEventListener('pointercancel',endP);
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -381,7 +403,7 @@ function damage(why){
   if(S.hull<=0){S.dead=.001;big('SHOT DOWN');elWarn.textContent='';eng(0)}
 }
 function dropFlares(){
-  if(S.mode!=='play'||S.flareCd>0||S.trans||S.dead)return;
+  if(S.mode!=='play'||cur==='a'||S.flareCd>0||S.trans||S.dead)return;
   if(S.flares<=0){pop('NO FLARES','r');tone(140,.18,'square',.1);return}
   S.flares--;S.flareCd=.45;boom(.35,3000,.25);tone(1800,.2,'sine',.05,-1200);
   if(cur==='f'){
@@ -412,40 +434,46 @@ function impact(s){
 }
 
 // ===== phases =====
-function setScene(k){cur=k;(k==='f'?fScene:gScene).add(pPoints);parts.length=0;document.body.classList.toggle('ir',k==='g');mks.forEach(m=>m.style.display='none');elWarn.textContent='';elStick.style.display='none';stick.id=null;stick.x=stick.y=0;fireHeld=false}
+function setScene(k){cur=k;(k==='f'?fScene:k==='g'?gScene:NR.seize.scene).add(pPoints);parts.length=0;document.body.classList.toggle('ir',k==='g');document.body.classList.toggle('fps',k==='a');mks.forEach(m=>m.style.display='none');elWarn.textContent='';elStick.style.display='none';stick.id=null;stick.x=stick.y=0;fireHeld=false}
 function setPhase(p){
   S.phase=p;S.pt=0;missiles.length=0;flares.length=0;
-  if(p==='gun'){setScene('g');resetGun();eng(.05);chatter(pick(L.gun),true);$('phL').textContent='ON STATION'}
+  if(p==='gun'){setScene('g');resetGun();eng(.05);chatter(pick(L.gun),true);$('phL').textContent='ON STATION';brief('DRAG TO AIM · LEAD THE TRUCKS\nHOLD FIRE · SWAP FOR THE BIG GUN',4.5)}
   else{setScene('f');eng(.11);S.nextM=p==='ingress'?5.5:3.5;$('phL').textContent=p==='ingress'?'TO TARGET':'TO BASE';chatter(pick(p==='ingress'?L.start:L.egress),true)}
 }
 function transition(to,text){if(S.trans)return;S.trans={t:0,to,dark:false};big(text);missiles.length=0;G.threat=null;elWarn.textContent='';mks.forEach(m=>m.style.display='none')}
-function startGame(){
-  audioInit();Object.assign(S,{mode:'play',score:0,hull:4,flares:14,inv:0,shake:0,dead:0,trans:null,lowAcc:0,highT:0,chatT:0,flareCd:0,st:newStats()});
+function startGame(kind){
+  if(typeof kind!=='string')kind=S.game||'run';if(kind==='seize'&&!NR.seize)return;
+  audioInit();Object.assign(S,{mode:'play',game:kind,score:0,hull:4,flares:14,inv:0,shake:0,dead:0,trans:null,lowAcc:0,highT:0,chatT:0,flareCd:0,briefT:0,st:newStats()});
   $('title').classList.add('hidden');$('card').classList.add('hidden');hud.classList.remove('hidden');big('');$('fade').style.opacity=0;
-  P.pos.y=Math.max(P.pos.y,hgt(P.pos.x,P.pos.z)+70);herc.visible=true;setPhase('ingress');
+  if(kind==='seize'){setScene('a');eng(0);NR.seize.start();return}
+  $('hullL').textContent='HULL';P.pos.y=Math.max(P.pos.y,hgt(P.pos.x,P.pos.z)+70);herc.visible=true;setPhase('ingress');
+  brief('DRAG TO FLY · STAY LOW\nMISSILE? BREAK HARD LATE, OR HIT FLARE',5);
 }
 const GRADES=[[15000,'S',"Chief Pilot material. Don't tell the Chief Pilot."],[11000,'A',"Upgrade approved. Aircraft Commander next."],[7500,'B',"Solid copilot. Gear came up, radios got answered."],[4500,'C',"The autopilot did most of this."],[0,'D',"Recommended for additional sim time."]];
 let lastShare='';
 function showCard(win){
-  S.mode='card';hud.classList.add('hidden');document.body.classList.remove('ir');eng(0);big('');
-  const st=S.st,rows=[];
-  if(win){const hb=S.hull*750,fb=S.flares*150;S.score+=hb+fb;rows.push(['Hull left '+S.hull+'/4','+'+fmt(hb)],['Flares saved '+S.flares,'+'+fmt(fb)])}
-  let g=GRADES.find(x=>S.score>=x[0]);if(!win)g=[0,'F',"Scheduled for Monday. With the commander."];
-  rows.unshift(['Missiles beaten',(st.dodged+st.decoy)+' / '+st.launched],['Near misses',st.near],['Trucks destroyed',st.trucks+' / 10'],['Launchers destroyed',st.sites+' / 2'],['Low-level seconds',st.low],['Times hit',st.hits]);
-  const isBest=S.score>S.best;if(isBest){S.best=S.score;try{localStorage.setItem('nightrun.best',S.best)}catch(e){}}
-  $('cHead').textContent=win?'MISSION COMPLETE':'SHOT DOWN';$('cHead').className=win?'':'bad';$('cScore').textContent=fmt(S.score);$('cGrade').textContent=g[1];$('cRank').textContent=g[2];
+  S.mode='card';hud.classList.add('hidden');document.body.classList.remove('ir','fps');eng(0);big('');
+  const st=S.st;let rows=[],g,head,name='NIGHT RUN',key='nightrun.best',bk='best';
+  if(S.game==='seize'){const c=NR.seize.card(win);rows=c.rows;g=c.grade;head=c.head;name=c.name;key='nightrun.best2';bk='best2'}
+  else{
+    if(win){const hb=S.hull*750,fb=S.flares*150;S.score+=hb+fb;rows.push(['Hull left '+S.hull+'/4','+'+fmt(hb)],['Flares saved '+S.flares,'+'+fmt(fb)])}
+    g=GRADES.find(x=>S.score>=x[0]);if(!win)g=[0,'F',"Scheduled for Monday. With the commander."];
+    rows.unshift(['Missiles beaten',(st.dodged+st.decoy)+' / '+st.launched],['Near misses',st.near],['Trucks destroyed',st.trucks+' / 10'],['Launchers destroyed',st.sites+' / 2'],['Low-level seconds',st.low],['Times hit',st.hits]);
+    head=win?'MISSION COMPLETE':'SHOT DOWN'}
+  const isBest=S.score>S[bk];if(isBest){S[bk]=S.score;try{localStorage.setItem(key,S[bk])}catch(e){}}
+  $('cHead').textContent=head;$('cHead').className=win?'':'bad';$('cScore').textContent=fmt(S.score);$('cGrade').textContent=g[1];$('cRank').textContent=g[2];
   const rw=$('cRows');rw.textContent='';for(const [a,b] of rows){const d=document.createElement('div'),s1=document.createElement('span'),s2=document.createElement('span');s1.textContent=a;s2.textContent=b;d.append(s1,s2);rw.appendChild(d)}
-  $('cTag').textContent=(isBest?'NEW PERSONAL BEST · ':'BEST '+fmt(S.best)+' · ')+'SCREENSHOT AND POST';
-  lastShare=`NIGHT RUN: I scored ${fmt(S.score)} (grade ${g[1]}). ${win?'Beat that.':'Got shot down. Do better.'}`;
-  $('card').classList.remove('hidden');setScene('f');if(win)chatter(pick(L.win),true);
+  $('cTag').textContent=name+' · '+(isBest?'NEW PERSONAL BEST':'BEST '+fmt(S[bk]))+' · SCREENSHOT AND POST';
+  lastShare=`${name}: I scored ${fmt(S.score)} (grade ${g[1]}). ${win?'Beat that.':'Mission failed. Do better.'}`;
+  $('card').classList.remove('hidden');setScene('f');if(win&&S.game==='run')chatter(pick(L.win),true);optTxt();
 }
-$('bStart').addEventListener('click',startGame);$('bAgain').addEventListener('click',startGame);
+$('bStart').addEventListener('click',()=>startGame('run'));$('bStart2').addEventListener('click',()=>startGame('seize'));$('bAgain').addEventListener('click',()=>startGame(S.game));
 $('bShare').addEventListener('click',async()=>{const b=$('bShare'),url=location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({title:'NIGHT RUN',text:lastShare,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(lastShare+' '+url);b.textContent='COPIED. PASTE IT IN THE CHAT'}catch(e){b.textContent='SCREENSHOT THIS INSTEAD'}
   setTimeout(()=>b.textContent='CHALLENGE THE CHAT',2500)});
 const oStick=$('oStick'),oSound=$('oSound');
-const optTxt=()=>{oStick.textContent='STICK: '+(S.pilot?'PILOT (PULL = CLIMB)':'ARCADE (UP = CLIMB)');oSound.textContent='SOUND: '+(S.sound?'ON':'OFF');$('tBest').textContent=S.best?'YOUR BEST '+fmt(S.best):''};optTxt();
+const optTxt=()=>{oStick.textContent='STICK: '+(S.pilot?'PILOT (PULL = CLIMB)':'ARCADE (UP = CLIMB)');oSound.textContent='SOUND: '+(S.sound?'ON':'OFF');$('tBest').textContent=(S.best?'NIGHT RUN BEST '+fmt(S.best):'')+(S.best&&S.best2?' · ':'')+(S.best2?'SEIZURE BEST '+fmt(S.best2):'')};optTxt();
 oStick.addEventListener('click',()=>{S.pilot=!S.pilot;try{localStorage.setItem('nightrun.stick',S.pilot?'pilot':'arcade')}catch(e){}optTxt()});
 oSound.addEventListener('click',()=>{S.sound=!S.sound;try{localStorage.setItem('nightrun.snd',S.sound?'1':'0')}catch(e){}if(master)master.gain.value=S.sound?.9:0;optTxt()});
 
@@ -544,27 +572,30 @@ let last=performance.now(),fAcc=0,fN=0,hudT=0;const PERF={ms:0,fps:60,pr:1};
 function frame(now){
   requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;if(document.hidden||dt<=0)return;if(dt>.1)dt=.1;const _t0=performance.now();
   fAcc+=dt;fN++;if(fAcc>3){const fps=fN/fAcc;fAcc=0;fN=0;if(fps<27&&PR>1){PR=Math.max(1,PR-.5);resize()}}
-  S.shake=Math.max(0,S.shake-dt*2.2);S.inv=Math.max(0,S.inv-dt);S.flareCd-=dt;if(S.chatT>0){S.chatT-=dt;if(S.chatT<=0)elChat.style.opacity=0}
+  S.shake=Math.max(0,S.shake-dt*2.2);S.inv=Math.max(0,S.inv-dt);S.flareCd-=dt;if(S.chatT>0){S.chatT-=dt;if(S.chatT<=0)elChat.style.opacity=0}if(S.briefT>0){S.briefT-=dt;if(S.briefT<=0&&elBig.classList.contains('sm'))elBig.style.opacity=0}
   for(const p of props)p.rotation.z+=dt*30;
-  if(S.mode==='play'){
+  if(S.mode==='play'&&S.game==='run'){
     if(S.trans){const T=S.trans;T.t+=dt;if(T.t>1.5&&!T.dark){T.dark=true;$('fade').style.opacity=1}if(T.t>2.4){S.trans=null;big('');if(T.to==='card')showCard(true);else setPhase(T.to);$('fade').style.opacity=0}}
     else if(!S.dead){S.pt+=dt;if(S.pt>=DUR[S.phase]){if(S.phase==='ingress')transition('gun','ON STATION · SENSOR ON');else if(S.phase==='gun')transition('egress','WINCHESTER · EGRESS');else transition('card','FEET DRY · MISSION COMPLETE')}}
     if(S.dead){S.dead+=dt;if(S.dead>(cur==='g'?1.8:(S.dead>=9?10.6:4))&&S.mode==='play'){const wasDead=true;S.dead=0;showCard(false);P.pos.y=hgt(P.pos.x,P.pos.z)+120;P.vy=0;herc.visible=true}}
   }
-  if(S.mode==='play'&&cur==='g'){updGun(dt)}
+  if(S.mode==='play'&&S.game==='seize'){NR.seize.update(dt)}
+  else if(S.mode==='play'&&cur==='g'){updGun(dt)}
   else{updFlight(dt,S.mode!=='play');if(S.mode==='play'&&!S.trans&&!S.dead)updThreats(dt)}
   updParts(dt);
-  const cam=cur==='f'?fcam:gcam;pMat.uniforms.scale.value=canvas.height/(2*Math.tan(cam.fov*Math.PI/360));
-  renderer.render(cur==='f'?fScene:gScene,cam);
+  const cam=cur==='f'?fcam:cur==='g'?gcam:NR.seize.cam;pMat.uniforms.scale.value=canvas.height/(2*Math.tan(cam.fov*Math.PI/360));
+  renderer.render(cur==='f'?fScene:cur==='g'?gScene:NR.seize.scene,cam);
   PERF.ms+=(performance.now()-_t0-PERF.ms)*.05;PERF.fps+=(1/dt-PERF.fps)*.05;PERF.pr=PR;
-  if(S.mode==='play'){hudT-=dt;if(hudT<=0){hudT=.08;
+  if(S.mode==='play'&&S.game==='run'){hudT-=dt;if(hudT<=0){hudT=.08;
     $('score').textContent=fmt(S.score);$('hull').textContent='▮'.repeat(Math.max(0,S.hull))+'▯'.repeat(4-Math.max(0,S.hull));$('hull').style.color=S.hull>2?'var(--g)':S.hull>1?'var(--a)':'var(--r)';$('nFlare').textContent=S.flares;
     const left=Math.max(0,DUR[S.phase]-S.pt);$('phV').textContent=S.phase==='gun'?Math.ceil(left)+' S':(left*.3).toFixed(1)+' NM';
     if(cur==='f'){$('agl').textContent=Math.round(P.agl*3.28/10)*10;const mk=$('mask');mk.textContent=P.agl<62?'MASKED +20/S':P.agl>115?'EXPOSED':'';mk.style.color=P.agl<62?'var(--g)':'var(--a)'}}}
 }
 updTerrain(0,0);updLights(0);fcam.position.set(0,P.pos.y+24,122);
 requestAnimationFrame(frame);
+const NR=window.NR={THREE,S,rand,clamp,lerp,pick,fmt,hash,puff,burst,tone,boom,eng,buzz,pop,chatter,big,brief,add,flashScr,mark,proj,mks,keys,renderer,buildHerc,setScene,showCard,seize:null,get cur(){return cur}};
 window.__nr={S,P,G,trucks,missiles,sites,PERF};
 </script>
+<script type="module" src="seizure.js?v=1"></script>
 </body>
 </html>
